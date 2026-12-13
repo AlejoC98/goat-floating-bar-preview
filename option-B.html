@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floating bar - Option B (Midnight) (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* preview only: live home page screenshot (bar hidden) as the backdrop */
+  html, body { margin: 0; background: #F2F2F2; }
+  .mock { display: block; width: 100%; height: auto; }
+  .preview-tag { position: fixed; z-index: 9990; top: 10px; right: 10px; display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #041524; font: 600 12px/1 Poppins, sans-serif; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .preview-tag:focus-visible { outline: 3px solid #83BFED; }
+</style>
+</head>
+<body>
+<a class="preview-tag" href="index.html">All options / Option B (Midnight)</a>
+<picture>
+  <source media="(max-width: 767px)" srcset="assets/home-375.jpg">
+  <img class="mock" src="assets/home-1440.jpg" alt="Screenshot of thegoatshipments.com home page (preview backdrop)">
+</picture>
+<style id="goat-floating-bar-css">
+  .goat-fab, .goat-fab *, .goat-pop, .goat-pop * { box-sizing: border-box; }
+  .goat-fab, .goat-pop { --goat-ease: cubic-bezier(0.23, 1, 0.32, 1); font-family: Poppins, sans-serif; }
+  .goat-fab svg, .goat-pop svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Shared dock behaviour ---------- */
+  .goat-fab { position: fixed; z-index: 9980; display: flex; align-items: stretch; opacity: 0; transform: translateY(16px); transition: opacity .5s var(--goat-ease), transform .6s var(--goat-ease); }
+  .goat-fab.is-visible { opacity: 1; transform: none; }
+  .goat-fab .goat-fab__item {
+    position: relative; flex: 1 1 0; margin: 0; padding: 0; border: 0; display: flex; align-items: center; justify-content: center;
+    background: transparent; text-transform: none; text-decoration: none; cursor: pointer; box-shadow: none; letter-spacing: .01em;
+    transition: background-color .2s ease, color .2s ease, transform .12s ease;
+  }
+  .goat-fab__chip { display: grid; place-items: center; }
+  .goat-fab__chip svg { width: 22px; height: 22px; }
+  .goat-fab.is-visible .goat-fab__item:active { transform: scale(.97); }
+
+  /* ---------- Popovers (sober: white, hairlines, navy text) ---------- */
+  .goat-pop {
+    position: fixed; z-index: 9979; right: 24px; bottom: calc(24px + var(--goat-dock-h) + 12px);
+    width: 320px; max-width: calc(100vw - 24px); overflow: hidden; border-radius: 16px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(4,21,36,.08), 0 18px 48px rgba(4,21,36,.16);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(8px); transform-origin: var(--origin, bottom right);
+    transition: opacity .2s var(--goat-ease), transform .22s var(--goat-ease), visibility 0s linear .22s;
+    line-height: 1.5;
+  }
+  .goat-pop--calc { width: 345px; }
+  .goat-pop.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .2s var(--goat-ease), transform .22s var(--goat-ease), visibility 0s; }
+  .goat-pop__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; background: #fff; border-bottom: 1px solid rgba(4,21,36,.08); }
+  .goat-pop .goat-pop__title { margin: 0; font: 600 17px/1.3 Poppins, sans-serif; color: #041524; }
+  .goat-pop__sub { margin: 4px 0 0; font: 400 13px/1.4 Roboto, sans-serif; color: #5B6B7A; }
+  .goat-pop .goat-pop__close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -6px 0 0; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #5B6B7A; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+  .goat-pop .goat-pop__close:hover { background: #F2F4F6; color: #041524; }
+  .goat-pop__close svg { width: 16px; height: 16px; }
+  .goat-pop .goat-pop__close:focus-visible, .goat-pop .goat-opt:focus-visible { outline: 2px solid #041524; outline-offset: 2px; }
+
+  .goat-pop__list { padding: 12px; display: grid; gap: 8px; }
+  .goat-pop .goat-opt { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgba(4,21,36,.08); border-radius: 12px; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+  .goat-pop .goat-opt:hover { background: #F7F8FA; border-color: rgba(4,21,36,.16); }
+  .goat-opt__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #F2F4F6; color: #041524; }
+  .goat-opt__icon svg { width: 20px; height: 20px; }
+  .goat-opt__text { flex: 1; min-width: 0; }
+  .goat-opt__name { display: block; font: 600 15px/1.25 Poppins, sans-serif; color: #041524; }
+  .goat-opt__desc { display: block; font: 400 12.5px/1.35 Roboto, sans-serif; color: #5B6B7A; }
+  .goat-opt__arrow { width: 18px; height: 18px; color: #8A97A3; transition: transform .2s ease; }
+  .goat-opt:hover .goat-opt__arrow { transform: translateX(2px); }
+  .goat-pop__foot { border-top: 1px solid rgba(4,21,36,.08); padding: 12px; text-align: center; font: 500 14px/1.4 Poppins, sans-serif; letter-spacing: .02em; color: #041524; }
+
+  .goat-calc { padding: 20px; font-family: Roboto, sans-serif; }
+  .goat-calc label { display: block; margin: 0 0 6px; font: 500 14px/1.4 Poppins, sans-serif; color: #041524; }
+  .goat-pop .goat-calc input[type="number"] { display: block; width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1px solid rgba(4,21,36,.18); border-radius: 10px; background: #fff; font: 400 16px Roboto, sans-serif; color: #041524; box-shadow: none; }
+  .goat-pop .goat-calc input[type="number"]:focus { border-color: #041524; outline: 2px solid rgba(4,21,36,.15); outline-offset: 1px; }
+  .goat-calc-error { display: none; margin-top: 6px; font-size: 13px; color: #B3261E; }
+  .goat-calc-error.is-visible { display: block; }
+  .goat-pop .goat-calc__btn { display: block; width: 100%; height: 48px; margin: 12px 0 0; padding: 0; border: 0; border-radius: 10px; background: #041524; color: #fff; font: 500 15px Poppins, sans-serif; letter-spacing: .01em; text-transform: none; cursor: pointer; transition: transform .15s ease, background-color .2s ease; }
+  .goat-pop .goat-calc__btn:hover { background: #0C3E65; color: #fff; }
+  .goat-pop .goat-calc__btn:focus-visible { outline: 2px solid #041524; outline-offset: 2px; }
+  .goat-pop .goat-calc__btn:active { transform: scale(.98); }
+  .goat-calc-results { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: #F7F8FA; border: 1px solid rgba(4,21,36,.06); font-size: 14px; color: #041524; }
+  .goat-calc-results.is-visible { display: block; }
+  .goat-calc-results .row { display: flex; justify-content: space-between; padding: 2px 0; }
+  .goat-calc-results .row b { font-weight: 500; }
+  .goat-calc-results .row--total { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(4,21,36,.10); font: 600 16px Poppins, sans-serif; color: #041524; }
+  .goat-calc__note { margin: 12px 0 0; font-size: 12px; color: #5B6B7A; }
+
+  @media (max-width: 767px) {
+    .goat-pop, .goat-pop--calc { left: 12px; right: 12px; width: auto; bottom: calc(var(--goat-dock-h) + 12px + env(safe-area-inset-bottom)); --origin: bottom center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .goat-fab, .goat-fab .goat-fab__item, .goat-pop { transform: none !important; }
+    .goat-fab { transition: opacity .3s ease; }
+  }
+
+  /* ---------- Option B: Midnight ---------- */
+  .goat-fab, .goat-pop { --goat-dock-h: 92px; }
+  .goat-fab {
+    right: 24px; bottom: 24px; gap: 4px; padding: 8px; height: var(--goat-dock-h);
+    background: #041524; border-radius: 20px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px rgba(4,21,36,.32), 0 2px 6px rgba(4,21,36,.18);
+  }
+  .goat-fab .goat-fab__item { min-width: 92px; flex-direction: column; gap: 8px; border-radius: 14px; color: rgba(255,255,255,.80); font: 500 13px/1 Poppins, sans-serif; }
+  .goat-fab__chip { color: #fff; }
+  .goat-fab .goat-fab__item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .goat-fab .goat-fab__item--order { flex-grow: 1.3; min-width: 124px; background: #fff; color: #041524; }
+  .goat-fab__item--order .goat-fab__chip { color: #041524; }
+  .goat-fab__item--order .goat-fab__label { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .goat-fab .goat-fab__item[aria-expanded="true"] { background-color: rgba(255,255,255,.08); color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .goat-fab .goat-fab__item:hover { background-color: rgba(255,255,255,.07); color: #fff; }
+    .goat-fab .goat-fab__item--order:hover { background-color: #E9EDF1; color: #041524; }
+  }
+  body { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+  @media (max-width: 767px) {
+    .goat-fab, .goat-pop { --goat-dock-h: 84px; }
+    .goat-fab {
+      left: 0; right: 0; bottom: 0; gap: 4px; border-radius: 0;
+      height: calc(var(--goat-dock-h) + env(safe-area-inset-bottom));
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 -8px 24px rgba(4,21,36,.20);
+    }
+    .goat-fab .goat-fab__item { min-width: 0; }
+    .goat-fab .goat-fab__item--order { min-width: 0; flex-grow: 1.25; }
+    body { padding-bottom: calc(84px + 16px + env(safe-area-inset-bottom)); }
+  }
+</style>
+
+<nav class="goat-fab" id="goatActionBar" aria-label="Quick actions">
+  <button type="button" class="goat-fab__item goat-fab__item--calc" id="goatCalculatorTrigger" aria-controls="goatCalculatorPopup" aria-expanded="false" aria-label="Calculate shipping cost">
+    <span class="goat-fab__chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
+    <span class="goat-fab__label">Calculate</span>
+  </button>
+  <button type="button" class="goat-fab__item goat-fab__item--msg" id="goatMessageTrigger" aria-controls="goatMessageMenu" aria-expanded="false" aria-label="Choose how to message The Goat Shipments">
+    <span class="goat-fab__chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg></span>
+    <span class="goat-fab__label">Message</span>
+  </button>
+  <a class="goat-fab__item goat-fab__item--order" id="goatOrderAction" href="https://thegoatshipments.com/place-an-order/" aria-label="Place an order">
+    <span class="goat-fab__chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
+    <span class="goat-fab__label">Order</span>
+  </a>
+  <a class="goat-fab__item goat-fab__item--slip" id="goatSlipAction" href="https://thegoatshipments.com/wp-content/uploads/2025/08/Printable-Shipping-Label.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open printable shipping slip (PDF)">
+    <span class="goat-fab__chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+    <span class="goat-fab__label">Slip</span>
+  </a>
+</nav>
+
+<div class="goat-pop" id="goatMessageMenu" role="dialog" aria-labelledby="goatMessageMenuTitle">
+  <div class="goat-pop__head">
+    <div>
+      <p class="goat-pop__title" id="goatMessageMenuTitle">Send us a message</p>
+      <p class="goat-pop__sub">Choose how you'd like to contact us.</p>
+    </div>
+    <button type="button" class="goat-pop__close" data-goat-close="message" aria-label="Close message options"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="goat-pop__list">
+    <a class="goat-opt goat-opt--wa" id="goatWhatsApp" href="#" target="_blank" rel="noopener noreferrer" data-goat-close="message" aria-label="Contact The Goat Shipments on WhatsApp">
+      <span class="goat-opt__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+      <span class="goat-opt__text"><span class="goat-opt__name">WhatsApp</span><span class="goat-opt__desc">Continue the conversation in WhatsApp</span></span>
+      <svg class="goat-opt__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    <a class="goat-opt goat-opt--sms" id="goatSms" href="#" data-goat-close="message" aria-label="Send The Goat Shipments a text message">
+      <span class="goat-opt__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg></span>
+      <span class="goat-opt__text"><span class="goat-opt__name">Text / SMS</span><span class="goat-opt__desc">Open your phone's Messages app</span></span>
+      <svg class="goat-opt__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+  </div>
+  <div class="goat-pop__foot" id="goatPhoneLabel">801-762-7212</div>
+</div>
+
+<div class="goat-pop goat-pop--calc" id="goatCalculatorPopup" role="dialog" aria-labelledby="goatCalculatorTitle">
+  <div class="goat-pop__head">
+    <div>
+      <p class="goat-pop__title" id="goatCalculatorTitle">Shipping to Argentina</p>
+      <p class="goat-pop__sub">Estimate your shipping cost based on package weight.</p>
+    </div>
+    <button type="button" class="goat-pop__close" data-goat-close="calc" aria-label="Close shipping calculator"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="goat-calc">
+    <label for="goatShippingWeight">Package Weight (lb)</label>
+    <input type="number" id="goatShippingWeight" min="0.1" step="0.1" inputmode="decimal" placeholder="Example: 4">
+    <div class="goat-calc-error" id="goatCalcError">Please enter a valid package weight.</div>
+    <button type="button" class="goat-calc__btn" id="goatCalcSubmit">Calculate shipping</button>
+    <div class="goat-calc-results" id="goatCalcResults" aria-live="polite">
+      <div class="row"><span>Shipping</span><b>$<span id="goatSubtotal">0.00</span></b></div>
+      <div class="row"><span>Delivery fee</span><b>$<span id="goatFeeLabel">15.99</span></b></div>
+      <div class="row row--total"><span>Estimated total</span><span>$<span id="goatTotal">0.00</span></span></div>
+    </div>
+    <p class="goat-calc__note">Estimate based on package weight. Final shipping costs may vary.</p>
+  </div>
+</div>
+
+<script id="goat-floating-bar-js">
+(function () {
+  /* ===== SETTINGS: edit these when prices or contact details change ===== */
+  var GOAT_BAR = {
+    pricePerPound: 19.99,
+    deliveryFee:   15.99,
+    phone:         '18017627212',   /* digits only, with country code */
+    phoneLabel:    '801-762-7212',
+    whatsappText:  'Hi! I have a question about a shipment with The Goat Shipments.'
+  };
+  /* ===================================================================== */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var bar = $('goatActionBar'), calc = $('goatCalculatorPopup'), menu = $('goatMessageMenu');
+  if (!bar || bar.dataset.ready) return;
+  bar.dataset.ready = '1';
+  var calcBtn = $('goatCalculatorTrigger'), msgBtn = $('goatMessageTrigger');
+
+  $('goatWhatsApp').href = 'https://wa.me/' + GOAT_BAR.phone + '?text=' + encodeURIComponent(GOAT_BAR.whatsappText);
+  $('goatSms').href = 'sms:+' + GOAT_BAR.phone;
+  $('goatPhoneLabel').textContent = GOAT_BAR.phoneLabel;
+  $('goatFeeLabel').textContent = GOAT_BAR.deliveryFee.toFixed(2);
+
+  setTimeout(function () { bar.classList.add('is-visible'); setTimeout(function () { bar.classList.add('is-settled'); }, 900); }, 350);
+
+  function closeCalc() { calc.classList.remove('is-open'); calcBtn.setAttribute('aria-expanded', 'false'); }
+  function closeMenu() { menu.classList.remove('is-open'); msgBtn.setAttribute('aria-expanded', 'false'); }
+  function openCalc() { closeMenu(); calc.classList.add('is-open'); calcBtn.setAttribute('aria-expanded', 'true'); setTimeout(function () { $('goatShippingWeight').focus(); }, 180); }
+  function openMenu() { closeCalc(); menu.classList.add('is-open'); msgBtn.setAttribute('aria-expanded', 'true'); }
+  function originFor(pop, btn) {
+    if (window.innerWidth < 768) { pop.style.removeProperty('--origin'); return; }
+    var b = btn.getBoundingClientRect(), p = pop.getBoundingClientRect();
+    pop.style.setProperty('--origin', Math.max(0, Math.min(p.width, b.left + b.width / 2 - p.left)) + 'px bottom');
+  }
+  calcBtn.addEventListener('click', function () { originFor(calc, calcBtn); calc.classList.contains('is-open') ? closeCalc() : openCalc(); });
+  msgBtn.addEventListener('click', function () { originFor(menu, msgBtn); menu.classList.contains('is-open') ? closeMenu() : openMenu(); });
+  document.querySelectorAll('[data-goat-close="message"]').forEach(function (el) { el.addEventListener('click', closeMenu); });
+  document.querySelectorAll('[data-goat-close="calc"]').forEach(function (el) { el.addEventListener('click', closeCalc); });
+
+  function calculate() {
+    var input = $('goatShippingWeight'), error = $('goatCalcError'), results = $('goatCalcResults');
+    var weight = parseFloat(input.value);
+    if (isNaN(weight) || weight <= 0) { error.classList.add('is-visible'); results.classList.remove('is-visible'); input.focus(); return; }
+    error.classList.remove('is-visible');
+    var subtotal = weight * GOAT_BAR.pricePerPound, total = subtotal + GOAT_BAR.deliveryFee;
+    $('goatSubtotal').textContent = subtotal.toFixed(2);
+    $('goatTotal').textContent = total.toFixed(2);
+    results.classList.add('is-visible');
+  }
+  $('goatCalcSubmit').addEventListener('click', calculate);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'goatShippingWeight') { e.preventDefault(); calculate(); }
+    if (e.key === 'Escape') { closeCalc(); closeMenu(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!bar.contains(e.target) && !calc.contains(e.target) && !menu.contains(e.target)) { closeCalc(); closeMenu(); }
+  });
+})();
+</script>
+</body>
+</html>
